@@ -7,6 +7,9 @@
     [A.cgs.CAL03.ERROR, '70%'],
     [A.cgs.COP02.기본, '66%'],
     [A.cgs.STA01.기본, '55%'],
+    [A.cgs.COP03.기본, '42%'],
+    [A.cgs.BAD_STA.기본, '70%'],
+    [A.cgs.BAD_COP.기본, '80%'],
   ]);
   const SAVE_KEY = 'dokidoki_inoe_save_v1', META_KEY = 'dokidoki_inoe_meta_v1';
 

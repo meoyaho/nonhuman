@@ -1374,6 +1374,7 @@ window.STORY = String.raw`
 (완벽한 본부장님)
 (좋은 상사)
 (그게 우리가 될 수 있는 관계의 전부였다)
+@cg BAD_CAL
 @ending B1
 
 # route_sta
@@ -1592,6 +1593,7 @@ window.STORY = String.raw`
 (버스 창밖을 바라본다)
 (대리님 차를 타고 다닐 때는 몰랐는데)
 (출근길이 원래 이렇게 길었나)
+@cg BAD_STA
 @ending B2
 
 # route_cop
@@ -1842,5 +1844,6 @@ window.STORY = String.raw`
 (멀리서 복사기가 다른 직원들과 웃으며 지나갔다)
 @hide cop
 (이번에는 나에게 다가오지 않았다)
+@cg BAD_COP
 @ending B3
 `;
