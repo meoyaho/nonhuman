@@ -12,9 +12,9 @@
   const AFF_NAME = { CAL: '계산기', STA: '호치키스', COP: '복사기' };
   const POS = { left: 22, l: 30, center: 50, c: 50, r: 70, right: 78 };
   const ENDINGS = [
-    { id: 'H1', kind: '♡ HAPPY 01', title: '계산 불가 ♡', love: 'CALCULATOR LOVE' },
-    { id: 'H2', kind: '♡ HAPPY 02', title: '우리 사이, 단단히 고정 ♡', love: 'STAPLER LOVE' },
-    { id: 'H3', kind: '♡ HAPPY 03', title: '복사 완료! 너와 나의 사랑 ♡', love: 'COPIER LOVE' },
+    { id: 'H1', kind: 'HAPPY 01', title: '계산 불가 ♡', love: 'CALCULATOR LOVE' },
+    { id: 'H2', kind: 'HAPPY 02', title: '우리 사이, 단단히 고정 ♡', love: 'STAPLER LOVE' },
+    { id: 'H3', kind: 'HAPPY 03', title: '복사 완료! 너와 나의 사랑 ♡', love: 'COPIER LOVE' },
     { id: 'B0', kind: 'BAD END 00', title: '사랑보다 무서운 카드값' },
     { id: 'B1', kind: 'BAD END 01', title: '완벽한 상사' },
     { id: 'B2', kind: 'BAD END 02', title: '옆자리' },
@@ -29,7 +29,7 @@
   };
   const meta = Object.assign({ endings: [], cleared: false, opts: { speed: 28, bgm: 0.5, sfx: 0.7 } }, store.get(META_KEY) || {});
   delete meta.opts.auto;
-  const AUTO_WAIT = 1400;   // x2/x4 의 기준 대기 시간(ms) — 배속으로 나눔
+  const AUTO_WAIT = 1400;   // 자동 진행의 기준 대기 시간(ms) — 배속으로 나눔
   const saveMeta = () => store.set(META_KEY, meta);
   AUDIO.setVol('bgm', meta.opts.bgm); AUDIO.setVol('sfx', meta.opts.sfx);
 
@@ -65,7 +65,7 @@
   });
   let S = fresh();
   let mode = 'title';           // title | line | choice | card | busy
-  let typing = null, fullText = '', mul = 1, autoTimer = null, ctrlHeld = false;   // mul: 1 = 수동, 2 = x2 자동, 4 = x4 자동
+  let typing = null, fullText = '', mul = 1, autoOn = false, autoTimer = null, ctrlHeld = false;
 
   // ---------------------------------------------------------------- assets
   const url = path => 'assets/' + path.split('/').map(encodeURIComponent).join('/');
@@ -262,7 +262,7 @@
     el.hidden = !file; if (!file) { el.replaceChildren(); el.dataset.k = ''; return; }
     if (el.dataset.k === k && el.dataset.f === file && el.firstChild) return;
     el.dataset.k = k; el.dataset.f = file;
-    const i = plainImg(file); i.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block'; el.replaceChildren(i);
+    const i = plainImg(file); i.style.cssText = 'width:100%;height:100%;object-fit:cover;object-position:center top;display:block'; el.replaceChildren(i);
   }
 
   let fxTimer = null;
@@ -298,7 +298,7 @@
     }, meta.opts.speed / mul);
   }
   function scheduleNext(len) {
-    clearTimeout(autoTimer); if (mul === 1) return;
+    clearTimeout(autoTimer); if (!autoOn) return;
     autoTimer = setTimeout(() => { if (mode === 'line' && !typing) advance(); }, (AUTO_WAIT + len * 35) / mul);
   }
   function stopTyping() { if (typing) { clearInterval(typing); typing = null; } }
@@ -389,8 +389,11 @@
       const t = c.text.replace(/^「|」$/g, '');
       S.st.msgs.push({ me: sp.key === 'me', t }); renderPhone();
       AUDIO.sfx(sp.key === 'me' ? 'tap' : 'kakao');
-     
-      $('#box').hidden = true; fullText = t; $('#star').classList.add('on');
+
+      stopTyping();
+      const box = $('#box'); box.hidden = false; box.classList.remove('think', 'narr');
+      $('#nameplate').hidden = true; $('#nameText').textContent = '';
+      $('#text').textContent = ''; fullText = t; $('#star').classList.add('on');
       scheduleNext(0);
       return;
     }
@@ -443,7 +446,8 @@
       screen.classList.remove('freeze');
       wrap.classList.toggle('major', c.major); $('#majorTag').hidden = !c.major; wrap.hidden = false;
       c.opts.forEach(o => {
-        const b = document.createElement('button'); b.className = 'choice'; b.textContent = o.text.replace(/^"|"$/g, '“').replace(/“$/, '”');
+        const b = document.createElement('button'); b.className = 'choice';
+        b.textContent = o.text.trim().replace(/^["'“‘]|["'”’]$/g, '');
         b.onclick = e => { e.stopPropagation(); pick(c, o); };
         list.appendChild(b);
       });
@@ -472,7 +476,7 @@
   function cgReveal() {
     mode = 'line'; fullText = ''; clearTimeout(autoTimer);
     $('#box').hidden = true;
-    if (mul > 1) autoTimer = setTimeout(() => { if (mode === 'line') advance(); }, 2400 / mul);
+    if (autoOn) autoTimer = setTimeout(() => { if (mode === 'line') advance(); }, 2400 / mul);
   }
 
   // 날짜 전환 등 짧은 전환 화면 ("다음 날")
@@ -499,7 +503,7 @@
   }
 
   function endingCard(id) {
-    mode = 'card'; setSpeed(1);
+    mode = 'card'; setSpeed(1); setAuto(false);
     const E = ENDINGS.find(e => e.id === id);
     if (!meta.endings.includes(id)) meta.endings.push(id);
     meta.cleared = true; saveMeta();
@@ -507,16 +511,16 @@
     el.className = happy ? 'happy' : 'bad'; el.hidden = false; $('#box').hidden = true;
     $('#endKind').textContent = E.kind; $('#endTitle').textContent = E.title;
     $('#loveMeter').hidden = !happy;
-    S.st.fx = happy ? 'hearts' : null; renderFx();
+    S.st.fx = null; renderFx();
     AUDIO.bgm(happy ? 'ending' : 'sad');
     if (happy) {
       const k = id === 'H1' ? 'CAL' : id === 'H2' ? 'STA' : 'COP';
-      $('#loveName').textContent = '♡ ' + E.love;
+      $('#loveName').textContent = E.love;
       const from = Math.min(S.aff[k], 100); const fill = $('#loveFill'), num = $('#loveNum');
-      fill.style.transition = 'none'; fill.style.width = from + '%'; num.textContent = '♡ ' + from;
+      fill.style.transition = 'none'; fill.style.width = from + '%'; num.textContent = String(from);
       setTimeout(() => {
         fill.style.transition = ''; fill.style.width = '100%';
-        let n = from; const t = setInterval(() => { n++; num.textContent = '♡ ' + Math.min(n, 100); if (n >= 100) { clearInterval(t); AUDIO.sfx('heart2'); } }, 80);
+        let n = from; const t = setInterval(() => { n++; num.textContent = String(Math.min(n, 100)); if (n >= 100) { clearInterval(t); AUDIO.sfx('heart2'); } }, 80);
       }, 700);
       S.aff[k] = 100; renderNums();
     }
@@ -528,11 +532,11 @@
   }
 
   function finish() {
-    mode = 'title'; setSpeed(1); store.del(SAVE_KEY);
+    mode = 'title'; setSpeed(1); setAuto(false); store.del(SAVE_KEY);
     if (meta.endings.length >= ENDINGS.length && !meta.bonusShown) {
       meta.bonusShown = true; saveMeta();
       const el = $('#ending'); el.className = 'happy'; el.hidden = false;
-      $('#loveMeter').hidden = true; $('#endKind').textContent = 'ALL ENDINGS ♡ 7 / 7';
+      $('#loveMeter').hidden = true; $('#endKind').textContent = 'ALL ENDINGS 7 / 7';
       $('#endTitle').innerHTML = '축하합니다! 연애도 하고 출근도 했습니다.<br><small style="font-size:.55em">하지만 내일도 출근입니다.</small>';
       el.onclick = e => { e.stopPropagation(); el.hidden = true; el.onclick = null; toTitle(); };
       return;
@@ -542,7 +546,7 @@
 
   // ---------------------------------------------------------------- title & menus
   function toTitle() {
-    mode = 'title';
+    mode = 'title'; setSpeed(1); setAuto(false);
     ['#box', '#hud', '#status', '#choices', '#phone', '#chapter', '#transit', '#ending', '#cg'].forEach(s => $(s).hidden = true);
     $('#chars').replaceChildren(); S.st.fx = null; renderFx();
     $('#title').hidden = false;
@@ -551,9 +555,11 @@
   }
   function buildTitleChars() {
     const tc = $('#titleChars'); tc.replaceChildren();
-    [['cal', '다정2'], ['sta', '기본']].forEach(([k, e]) => {
-      const d = document.createElement('div'); d.className = 'tc'; d.appendChild(spriteImg(k, e)); tc.appendChild(d);
-    });
+    const art = document.createElement('img');
+    art.className = 'title-cast';
+    art.src = 'assets/ui/intro-characters.png';
+    art.alt = '';
+    tc.appendChild(art);
   }
 
   function startGame(data) {
@@ -610,9 +616,17 @@
 
   function setSpeed(m) {
     mul = m;
-    $('#btnX2').classList.toggle('on', m === 2); $('#btnX4').classList.toggle('on', m === 4);
+    $('#btnX2').classList.toggle('on', m === 2);
+    $('#btnX2').setAttribute('aria-pressed', m === 2);
     if (typing) showText(fullText, $('#text').textContent.length);
     else if (mode === 'line') scheduleNext(fullText.length);
+  }
+  function setAuto(on) {
+    autoOn = on;
+    $('#btnAuto').classList.toggle('on', on);
+    $('#btnAuto').setAttribute('aria-pressed', on);
+    if (mode === 'line' && !typing) scheduleNext(fullText.length);
+    else if (!on) clearTimeout(autoTimer);
   }
 
   // ---------------------------------------------------------------- input
@@ -627,8 +641,15 @@
       else if (a === 'options') optionsModal();
       else if (a === 'close') closeModal();
       else if (a === 'menu') gameMenu();
+      else if (a === 'save') {
+        save();
+        const notice = document.createElement('div');
+        notice.className = 'aff save-pop'; notice.textContent = '저장했습니다';
+        $('#affPop').appendChild(notice);
+        setTimeout(() => notice.remove(), 1700);
+      }
       else if (a === 'x2') setSpeed(mul === 2 ? 1 : 2);
-      else if (a === 'x4') setSpeed(mul === 4 ? 1 : 4);
+      else if (a === 'auto') setAuto(!autoOn);
       return;
     }
     if (!$('#modal').hidden) { if (e.target.id === 'modal') closeModal(); return; }
@@ -643,7 +664,7 @@
       else if (mode === 'card') { e.preventDefault(); ['#chapter', '#transit', '#ending'].map($).find(x => !x.hidden)?.click(); }
     }
     else if (e.key === 'Control' && !ctrlHeld) { ctrlHeld = true; setSpeed(4); }
-    else if (e.key === 'a' || e.key === 'A') setSpeed(mul === 2 ? 1 : 2);
+    else if (e.key === 'a' || e.key === 'A') setAuto(!autoOn);
     else if (e.key === 'Escape') gameMenu();
   });
   document.addEventListener('keyup', e => { if (e.key === 'Control') { ctrlHeld = false; setSpeed(1); } });

@@ -749,11 +749,13 @@ window.STORY = String.raw`
 계산기: 아닙니다.
 @sfx engine
 > 택시 도착.
+@cg CAL_PICKUP
 계산기[기본]: 도착하면 연락해요.
 여주: 본부장님한테요?
 계산기: 네.
 여주: 왜요?
 계산기[다정2]: ……걱정되니까.
+@cg off
 @jump scene19
 
 # ev_sta
@@ -761,6 +763,7 @@ window.STORY = String.raw`
 @bg car_night
 @sfx engine
 @show sta 기본 center
+@cg STA_PICKUP
 여주: 와.
 호치키스: 왜요?
 여주: 대리님 차 처음 타봐요.
@@ -799,12 +802,14 @@ window.STORY = String.raw`
 (엉킨 심이 하나 떨어졌다)
 여주: 네?
 호치키스: 카풀이요.
+@cg off
 @jump scene19
 
 # ev_cop
 @hide all
 @bg gate_night
 @show cop 신남 center
+@cg COP_PICKUP
 복사기: 여주 씨!
 여주: 헐.
 여주: 진짜 왔어요?
@@ -815,6 +820,7 @@ window.STORY = String.raw`
 복사기: 늦은 밤에 여주 씨 얼굴도 보고.
 복사기: 단둘이 차도 타고.
 여주: 아 진짜ㅋㅋㅋㅋㅋ.
+@cg off
 @bg car_night
 @sfx engine
 복사기[기본]: 많이 마셨어요?
