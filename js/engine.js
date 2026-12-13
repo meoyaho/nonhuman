@@ -2,6 +2,12 @@
 (() => {
   const $ = s => document.querySelector(s);
   const A = window.ASSETS;
+  const CG_MOBILE_X = new Map([
+    [A.cgs.CAL01.기본, '73%'],
+    [A.cgs.CAL03.ERROR, '70%'],
+    [A.cgs.COP02.기본, '66%'],
+    [A.cgs.STA01.기본, '55%'],
+  ]);
   const SAVE_KEY = 'dokidoki_inoe_save_v1', META_KEY = 'dokidoki_inoe_meta_v1';
 
   const SPEAKERS = {
@@ -262,7 +268,8 @@
     el.hidden = !file; if (!file) { el.replaceChildren(); el.dataset.k = ''; return; }
     if (el.dataset.k === k && el.dataset.f === file && el.firstChild) return;
     el.dataset.k = k; el.dataset.f = file;
-    const i = plainImg(file); i.style.cssText = 'width:100%;height:100%;object-fit:cover;object-position:center top;display:block'; el.replaceChildren(i);
+    el.style.setProperty('--cg-mobile-x', CG_MOBILE_X.get(file) || '50%');
+    const i = plainImg(file); i.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block'; el.replaceChildren(i);
   }
 
   let fxTimer = null;
@@ -447,7 +454,19 @@
       wrap.classList.toggle('major', c.major); $('#majorTag').hidden = !c.major; wrap.hidden = false;
       c.opts.forEach(o => {
         const b = document.createElement('button'); b.className = 'choice';
-        b.textContent = o.text.trim().replace(/^["'“‘]|["'”’]$/g, '');
+        const label = o.text.trim().replace(/^["'“‘]|["'”’]$/g, '');
+        const lines = label.split('[줄바꿈]');
+        const labelEl = document.createElement('span'); labelEl.className = 'choice-label';
+        if (lines.length === 1) labelEl.textContent = label;
+        else lines.forEach((line, i) => {
+          const span = document.createElement('span'); span.className = 'choice-line';
+          span.textContent = line.trim();
+          if (i) labelEl.appendChild(document.createTextNode(' '));
+          labelEl.appendChild(span);
+        });
+        const heart = document.createElement('span');
+        heart.className = 'choice-heart'; heart.setAttribute('aria-hidden', 'true');
+        b.append(heart, labelEl);
         b.onclick = e => { e.stopPropagation(); pick(c, o); };
         list.appendChild(b);
       });

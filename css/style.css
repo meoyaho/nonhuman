@@ -88,6 +88,8 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 
 /* ===== CG ===== */
 #cg { z-index: 6; background: #000; animation: fadeIn .8s; }
+#cg img { object-position: center top; }
+.screen.portrait #cg img { object-position: var(--cg-mobile-x) top; }
 @keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
 
 /* ===== HUD ===== */
@@ -482,6 +484,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .screen.portrait #ctrl button { min-width: calc(12 * var(--u)); font-size: calc(3.1 * var(--u)); padding: calc(.8 * var(--u)); }
 .screen.portrait #choiceList { max-width: 100%; gap: calc(4.5 * var(--u)); }
 .screen.portrait .choice { min-height: calc(13 * var(--u)); padding-left: calc(15 * var(--u)); font-size: calc(4.4 * var(--u)); }
+.screen.portrait .choice-line { display: inline-block; max-width: 100%; vertical-align: baseline; }
 .screen.portrait .choice::before { width: calc(14 * var(--u)); height: calc(14 * var(--u)); font-size: calc(9 * var(--u)); }
 
 /* Figma 원본에서 분리한 장식과 조작 요소 */
@@ -581,13 +584,45 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 #choiceList { max-width: calc(64 * var(--u)); }
 .choice, #choices.major .choice {
   min-height: calc(9.15 * var(--u)); border: 0; border-radius: 0; box-shadow: none;
+  display: flex; align-items: center; justify-content: center;
   background: url('../assets/ui/choice-idle.png') center / 100% 100% no-repeat;
 }
+.choice-label { display: block; min-width: 0; max-width: 100%; transform: translateY(calc(.5 * var(--u))); }
 .choice::before { content: none; }
 .choice:hover::before, .choice:focus-visible::before { content: none; }
 .choice:hover, .choice:focus-visible, #choices.major .choice:hover, #choices.major .choice:focus-visible {
   background: url('../assets/ui/choice-selected.png') center / 100% 100% no-repeat;
   box-shadow: none;
+}
+.choice-heart { display: none; }
+.screen.portrait #choiceList { width: 110%; max-width: none; }
+.screen.portrait .choice, .screen.portrait #choices.major .choice,
+.screen.portrait .choice:hover, .screen.portrait .choice:focus-visible,
+.screen.portrait #choices.major .choice:hover, .screen.portrait #choices.major .choice:focus-visible {
+  isolation: isolate; background: none; padding-left: calc(22 * var(--u));
+}
+.screen.portrait .choice { min-height: calc(14.3 * var(--u)); padding-block: calc(3.74 * var(--u)); padding-right: calc(4.4 * var(--u)); }
+.screen.portrait .choice::before, .screen.portrait #choices.major .choice::before {
+  content: ''; display: block; position: absolute; z-index: -1;
+  left: calc(15.4 * var(--u)); right: 0; top: 50%; bottom: auto;
+  width: auto; height: min(100%, calc(17.05 * var(--u)));
+  transform: translateY(-50%); border: 0; border-radius: 0;
+  background: url('../assets/ui/choice-idle.png') right center / auto 100% no-repeat;
+}
+.screen.portrait .choice:hover::before, .screen.portrait .choice:focus-visible::before,
+.screen.portrait #choices.major .choice:hover::before, .screen.portrait #choices.major .choice:focus-visible::before {
+  content: ''; background-image: url('../assets/ui/choice-selected.png');
+}
+.screen.portrait .choice-heart {
+  display: block; position: absolute; z-index: 1; left: 0; top: 50%;
+  height: min(100%, calc(17.05 * var(--u))); width: auto;
+  aspect-ratio: 152.252 / 134.442; transform: translateY(-50%);
+  background: url('../assets/ui/choice-idle.png') left center / auto 100% no-repeat;
+  pointer-events: none;
+}
+.screen.portrait .choice:hover .choice-heart, .screen.portrait .choice:focus-visible .choice-heart,
+.screen.portrait #choices.major .choice:hover .choice-heart, .screen.portrait #choices.major .choice:focus-visible .choice-heart {
+  background-image: url('../assets/ui/choice-selected.png');
 }
 .screen.portrait .logo { left: 5%; top: 5%; width: 90%; }
 .screen.portrait .title-layout {
@@ -613,10 +648,13 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .screen.portrait .heart-top-right { top: 19%; }
 .screen.portrait #hudMenu { width: calc(15 * var(--u)); height: calc(14 * var(--u)); }
 .screen.portrait #nameplate, .screen.portrait #nameplate.yeoju {
-  width: calc(27 * var(--u)); height: calc(8 * var(--u)); top: calc(-4 * var(--u));
+  width: max-content; min-width: calc(27 * var(--u)); max-width: 52%;
+  height: calc(8 * var(--u)); top: calc(-4 * var(--u));
 }
+.screen.portrait #nameText { white-space: nowrap; }
 .screen.portrait #ctrl button { width: calc(12 * var(--u)); height: calc(5.5 * var(--u)); }
 .screen.portrait #star { font-size: 0; }
+.screen.portrait #star::after { width: calc(5.11 * var(--u)); height: calc(5.5 * var(--u)); }
 .screen.portrait #box::before { border-radius: 12px; }
 
 @media (prefers-reduced-motion: reduce) {

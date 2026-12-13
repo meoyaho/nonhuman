@@ -8,6 +8,7 @@
  *   @bg 배경키                    manifest.js 의 bgs 키
  *   @show 캐릭터 포즈 left|l|center|r|right    @hide 캐릭터|all
  *   @choice [major]  다음 줄부터  - 선택지 | 효과 | 이동라벨
+ *   선택지에 [줄바꿈]을 넣으면 모바일에서 두 줄이 필요할 때 해당 위치에서 우선 줄바꿈
  *   @aff STA+5 / @set FLAG / @if FLAG 라벨 / @if !FLAG 라벨 / @jump 라벨
  *   @phone open 이름 / @phone close   (전화 모드에서 「」 대사는 말풍선)
  *   @cg 키 [차분] / @cg off   @transition 문구   @sfx 이름   @bgm 이름
@@ -133,8 +134,8 @@ window.STORY = String.raw`
 (반응 너무 귀여우시네. 내일도 놀려야지)
 @cg off
 @choice
-- "진짜 항상 감사해요. 제가 나중에 꼭 밥 살게요!" | STA+5 | c01a
-- "역시 본부장님께 직접 물어볼 걸 그랬나?" | CAL+5 | c01b
+- "진짜 항상 감사해요.[줄바꿈]제가 나중에 꼭 밥 살게요!" | STA+5 | c01a
+- "역시 본부장님께 직접[줄바꿈]물어볼 걸 그랬나?" | CAL+5 | c01b
 
 # c01a
 호치키스[기본]: …기억하겠습니다.
@@ -217,8 +218,8 @@ window.STORY = String.raw`
 복사기: 드세요.
 @cg off
 @choice
-- "아녜요! 먼저 집으셨는데 드셔도 돼요!" | COP+3 | c02a
-- "감사합니다ㅠㅠ 저 이거 진짜 좋아해요!" | COP+8 | c02b
+- "아녜요![줄바꿈]먼저 집으셨는데 드셔도 돼요!" | COP+3 | c02a
+- "감사합니다ㅠㅠ[줄바꿈]저 이거 진짜 좋아해요!" | COP+8 | c02b
 
 # c02a
 복사기: 정말요?
@@ -385,8 +386,8 @@ window.STORY = String.raw`
 (계산기도 가끔 고장 나나?)
 @cg off
 @choice
-- "본부장님 이런 모습 처음 봐요. 좀 설레는데요?" | CAL+8 | c03a
-- "감사합니다! 다음에 커피 사드릴게요!" | CAL+5 | c03b
+- "본부장님 이런 모습 처음 봐요.[줄바꿈]좀 설레는데요?" | CAL+8 | c03a
+- "감사합니다![줄바꿈]다음에 커피 사드릴게요!" | CAL+5 | c03b
 
 # c03a
 계산기: …………
@@ -525,7 +526,7 @@ window.STORY = String.raw`
 복사기: 「나 오늘 근처인데 끝나면 데리러 갈까?」
 (……얘는 자기 팀 회식도 아닌데 왜 날 데리러 오지?)
 @choice
-- "ㅋㅋㅋ 진짜요? 그럼 끝나고 연락할게요!" | COP+10 FLAG_COP_PICKUP | c05a
+- "ㅋㅋㅋ 진짜요?[줄바꿈]그럼 끝나고 연락할게요!" | COP+10 FLAG_COP_PICKUP | c05a
 - "아녜요ㅋㅋ 오늘은 저희 팀 사람들이랑 갈게요!" | COP-5 !FLAG_COP_PICKUP | c05b
 
 # c05a
@@ -663,8 +664,8 @@ window.STORY = String.raw`
 호치키스[다정]: 필요하면 데려다드릴게요.
 여주: 헉.
 @choice
-- "진짜요? 저 대리님 차 타고 갈래요!" | STA+10 COP-5 FLAG_STA_CAR | c07a
-- "괜찮아요! 저 혼자 잘 갈 수 있어요ㅎㅎ" | STA-5 COP+3 | c07b
+- "진짜요? 저 대리님[줄바꿈]차 타고 갈래요!" | STA+10 COP-5 FLAG_STA_CAR | c07a
+- "괜찮아요! 저 혼자[줄바꿈]잘 갈 수 있어요ㅎㅎ" | STA-5 COP+3 | c07b
 
 # c07a
 호치키스[당황]: ……네.
@@ -917,8 +918,8 @@ window.STORY = String.raw`
 (이거)
 (데이트 신청 아니야?)
 @choice
-- "좋아요! 본부장님이 맛있는 거 사주세요ㅎㅎ" | CAL+15 STA-5 FLAG_CAL_DATE | c09a
-- "아ㅠㅠ 오늘은 좀 피곤해서 집에서 쉬려고요……" | CAL-5 !FLAG_CAL_DATE | c09b
+- "좋아요! 본부장님이[줄바꿈]맛있는 거 사주세요ㅎㅎ" | CAL+15 STA-5 FLAG_CAL_DATE | c09a
+- "아ㅠㅠ 오늘은 좀 피곤해서[줄바꿈]집에서 쉬려고요……" | CAL-5 !FLAG_CAL_DATE | c09b
 
 # c09a
 계산기[다정2]: 제가 먼저 제안했으니까 당연히 사야죠.
@@ -989,7 +990,7 @@ window.STORY = String.raw`
 (이 사람)
 (일부러 이러는 거야?)
 @choice major
-- "미안해요. 오늘은 본부장님이랑 선약이 있어서요." | CAL+10 STA-5 MAJOR_CAL | c10a
+- "미안해요. 오늘은 본부장님이랑[줄바꿈]선약이 있어서요." | CAL+10 STA-5 MAJOR_CAL | c10a
 - "……그럼 대리님이랑 먹을게요." | STA+15 CAL-10 !FLAG_CAL_DATE FLAG_STA_DATE MAJOR_STA | c10b
 
 # c10a
@@ -1139,8 +1140,8 @@ window.STORY = String.raw`
 계산기: 그냥.
 계산기: 여주 씨랑 있으면 회사 밖에서는 좀 편해지네요.
 @choice
-- "저도 본부장님이랑 있으면 생각보다 편해요." | CAL+10 | cal01a
-- "회사 밖에서도 본부장님은 본부장님 같은데요?" | CAL-10 | cal01b
+- "저도 본부장님이랑 있으면[줄바꿈]생각보다 편해요." | CAL+10 | cal01a
+- "회사 밖에서도 본부장님은[줄바꿈]본부장님 같은데요?" | CAL-10 | cal01b
 
 # cal01a
 계산기[기본]: 생각보다?
@@ -1290,7 +1291,7 @@ window.STORY = String.raw`
 @fx hearts
 @choice major
 - "저도 좋아해요." | CAL+10 | cal_final
-- "죄송해요. 저는 본부장님을 좋은 상사로만 생각해요." | - | cal_bad
+- "죄송해요. 저는 본부장님을[줄바꿈]좋은 상사로만 생각해요." | - | cal_bad
 
 # cal_final
 @check CAL 90 cal_happy cal_bad
@@ -1410,7 +1411,7 @@ window.STORY = String.raw`
 여주: 설마 있구나?!
 호치키스: ……네.
 @choice
-- "그 사람 부럽다. 대리님이 좋아해 주고." | STA+10 | sta01a
+- "그 사람 부럽다.[줄바꿈]대리님이 좋아해 주고." | STA+10 | sta01a
 - "헐! 제가 이어드릴까요?" | STA-10 | sta01b
 
 # sta01a
@@ -1506,8 +1507,8 @@ window.STORY = String.raw`
 호치키스: 저랑 만나주실래요?
 @fx hearts
 @choice major
-- "저도 좋아해요. 내일도 데리러 와주세요." | STA+10 | sta_final
-- "미안해요. 저는 대리님을 좋은 선배로 생각해요." | - | sta_bad
+- "저도 좋아해요.[줄바꿈]내일도 데리러 와주세요." | STA+10 | sta_final
+- "미안해요. 저는 대리님을[줄바꿈]좋은 선배로 생각해요." | - | sta_bad
 
 # sta_final
 @check STA 90 sta_happy sta_bad
