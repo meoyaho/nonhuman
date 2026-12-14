@@ -16,7 +16,7 @@
   const SPEAKERS = {
     여주: { key: 'me', name: '김여주' }, 계산기: { key: 'cal', name: '계산기 본부장' }, 호치키스: { key: 'sta', name: '호치키스 대리' },
     복사기: { key: 'cop', name: '복사기' }, 정수기: { key: 'suki', name: '정수기 팀장' }, 시계: { key: 'clock', name: '시계 과장' },
-    용지: { key: 'yong', name: '용지' }, 마우스: { key: 'mouse', name: '마우스' },
+    용지: { key: 'yong', name: '용지' }, 마우스: { key: 'mouse', name: '마우스' }, 직원: { key: 'staff', name: '직원 A' },
   };
   const AFF_NAME = { CAL: '계산기', STA: '호치키스', COP: '복사기' };
   const POS = { left: 22, l: 30, center: 50, c: 50, r: 70, right: 78 };
@@ -171,7 +171,7 @@
     const key = S.st.bg; if (!key) return;
     let [file, loc, fb] = A.bgs[key] || [null, key];
     if (!file && fb && A.bgs[fb]) file = A.bgs[fb][0];
-    $('#hLoc').textContent = loc;
+    $('#hLoc').textContent = nm(loc);
     const cur = $('#bg'), nxt = $('#bgNext');
     if (cur.dataset.k === key) return;
     const el = file ? plainImg(file) : document.createElement('div');
@@ -318,13 +318,27 @@
   }
 
   function setBox({ name = null, think = false, narr = false, me = false, text }) {
-    const box = $('#box'); box.hidden = false;
+    const box = $('#box'); box.hidden = false; $('#phone').classList.add('behind');
     box.classList.toggle('think', think); box.classList.toggle('narr', narr);
-    const np = $('#nameplate'); np.hidden = !name; $('#nameText').textContent = name || '';
+    const np = $('#nameplate'); np.hidden = !name; $('#nameText').textContent = nm(name) || '';
     np.classList.toggle('yeoju', me);
-    showText(text);
+    showText(nm(text));
   }
 
+
+  // ---------------------------------------------------------------- 주인공 이름
+  // 시나리오는 '김여주 / 여주' 로 쓰여 있고, 화면에 낼 때 입력한 이름으로 바꿈. 조사(아·야, 이·가)는 받침에 맞춤.
+  const DEFAULT_NAME = { last: '김', first: '여주' };
+  const batchim = w => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return c >= 0 && c < 11172 && c % 28 !== 0; };
+  function nm(t) {
+    if (!t) return t;
+    const { last, first } = S.name || DEFAULT_NAME;
+    return t.replace(/김여주|여주(?:(아|야)|(이|가)(?![가-힣]))?/g, (m, voc, subj) =>
+      m === '김여주' ? last + first
+      : voc ? first + (batchim(first) ? '아' : '야')
+      : subj ? first + (batchim(first) ? '이' : '가')
+      : first);
+  }
 
   // ---------------------------------------------------------------- run loop
   function save() { store.set(SAVE_KEY, { ...S, pc: S.pc - 1 }); }
@@ -360,6 +374,7 @@
         if (same) { if (file) { S.st.cgf = file; renderCg(); } return false; }
         if (!file) return false;
         S.st.cg = a[0]; S.st.cgf = file; renderCg();
+        S.st.chars = {}; renderChars();
         save(); cgReveal(); return true;
       }
       case 'transition': save(); transitionCard(c.raw); return true;
@@ -372,10 +387,10 @@
       case 'jump': jump(a[0]); return false;
       case 'if': { const neg = a[0].startsWith('!'), f = !!S.flags[a[0].replace('!', '')]; if (neg ? !f : f) jump(a[1]); return false; }
       case 'route': jump(judge()); return false;
-      case 'routeinit': S.route = a[0]; S.aff[a[0]] = 70; meet(a[0]); renderNums(); return false;
+      case 'routeinit': S.route = a[0]; meet(a[0]); renderNums(); return false;   // 개편: 개인 루트 진입 시 호감도 보정 없음
       case 'check': jump(S.aff[a[0]] >= +a[1] ? a[2] : a[3]); return false;
       case 'wait': mode = 'busy'; setTimeout(run, +a[0] / mul); return true;
-      case 'chapter': save(); chapterCard(c.raw); return true;
+      case 'chapter': return false;   // 챕터 화면은 쓰지 않음 (피드백 12-13). 시나리오의 @chapter 줄은 구분용으로만 남겨 둠
       case 'ending': save(); endingCard(a[0]); return true;
       case 'finish': finish(); return true;
       case 'choice': save(); showChoice(c); return true;
@@ -397,11 +412,12 @@
     // phone bubble
     if (S.st.phone && /^「/.test(c.text)) {
       const t = c.text.replace(/^「|」$/g, '');
-      S.st.msgs.push({ me: sp.key === 'me', t }); renderPhone();
+      S.st.msgs.push({ me: sp.key === 'me', t: nm(t) }); renderPhone();
       AUDIO.sfx(sp.key === 'me' ? 'tap' : 'kakao');
 
       stopTyping();
-      const box = $('#box'); box.hidden = false; box.classList.remove('think', 'narr');
+      $('#phone').classList.remove('behind');
+      const box = $('#box'); box.hidden = true; box.classList.remove('think', 'narr');
       $('#nameplate').hidden = true; $('#nameText').textContent = '';
       $('#text').textContent = ''; fullText = t; $('#star').classList.add('on');
       scheduleNext(0);
@@ -457,7 +473,7 @@
       wrap.classList.toggle('major', c.major); $('#majorTag').hidden = !c.major; wrap.hidden = false;
       c.opts.forEach(o => {
         const b = document.createElement('button'); b.className = 'choice';
-        const label = o.text.trim().replace(/^["'“‘]|["'”’]$/g, '');
+        const label = nm(o.text.trim().replace(/^["'“‘]|["'”’]$/g, ''));
         const lines = label.split('[줄바꿈]');
         const labelEl = document.createElement('span'); labelEl.className = 'choice-label';
         if (lines.length === 1) labelEl.textContent = label;
@@ -512,18 +528,6 @@
     setTimeout(go, 1800 / mul);
   }
 
-  function chapterCard(raw) {
-    mode = 'card';
-    const [no, title] = raw.split('|').map(s => s.trim());
-    $('#chapNo').textContent = no; $('#chapTitle').textContent = title || '';
-    const el = $('#chapter'); el.hidden = false; $('#box').hidden = true;
-    AUDIO.sfx('door');
-    let done = false;
-    const go = () => { if (done) return; done = true; el.hidden = true; el.onclick = null; run(); };
-    el.onclick = e => { e.stopPropagation(); go(); };
-    setTimeout(go, 3380 / mul);   // 챕터 카드 표시 시간 (2600ms × 1.3)
-  }
-
   function endingCard(id) {
     mode = 'card'; setSpeed(1); setAuto(false);
     const E = ENDINGS.find(e => e.id === id);
@@ -569,7 +573,7 @@
   // ---------------------------------------------------------------- title & menus
   function toTitle() {
     mode = 'title'; setSpeed(1); setAuto(false);
-    ['#box', '#hud', '#status', '#choices', '#phone', '#chapter', '#transit', '#ending', '#cg'].forEach(s => $(s).hidden = true);
+    ['#box', '#hud', '#status', '#choices', '#phone', '#transit', '#ending', '#cg'].forEach(s => $(s).hidden = true);
     $('#chars').replaceChildren(); S.st.fx = null; renderFx();
     $('#title').hidden = false;
     $('#btnContinue').disabled = !store.get(SAVE_KEY);
@@ -651,13 +655,43 @@
     else if (!on) clearTimeout(autoTimer);
   }
 
+  // ---------------------------------------------------------------- 이름 입력 화면
+  let pendingName = { ...DEFAULT_NAME };
+  const NAME_OK = /^[가-힣a-zA-Z]+$/;
+  function nameStep(step) {
+    $('#nmForm').hidden = step !== 'input'; $('#nmConfirm').hidden = step !== 'confirm';
+    if (step === 'input') setTimeout(() => $('#nmLast').focus(), 50);
+    else $('#nmConfirm .nm-btn:last-child').focus();
+  }
+  function openNaming() {
+    $('#nmLast').value = pendingName.last; $('#nmFirst').value = pendingName.first; $('#nmErr').textContent = '';
+    $('#naming').hidden = false; nameStep('input');
+  }
+  $('#nmForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const last = $('#nmLast').value.trim(), first = $('#nmFirst').value.trim();
+    const err = !last || !first ? '성과 이름을 모두 입력해주세요'
+      : !NAME_OK.test(last + first) ? '한글 또는 영문만 입력할 수 있어요' : '';
+    $('#nmErr').textContent = err;
+    if (err) return;
+    AUDIO.sfx('select');
+    pendingName = { last, first };
+    $('#nmFull').textContent = last + first;
+    nameStep('confirm');
+  });
+
   // ---------------------------------------------------------------- input
   document.addEventListener('click', e => {
     const act = e.target.closest('[data-act]');
     if (act) {
       e.stopPropagation(); AUDIO.init();
       const a = act.dataset.act;
-      if (a === 'start') { store.del(SAVE_KEY); startGame(); }
+      if (a === 'start') openNaming();
+      else if (a === 'name-back') nameStep('input');
+      else if (a === 'name-go') {
+        const d = fresh(); d.name = pendingName; store.del(SAVE_KEY);
+        $('#naming').hidden = true; startGame(d);
+      }
       else if (a === 'continue') { const d = store.get(SAVE_KEY); if (d) startGame(d); }
       else if (a === 'endings') endingsModal();
       else if (a === 'options') optionsModal();
@@ -680,10 +714,11 @@
   });
   document.addEventListener('keydown', e => {
     if (!$('#modal').hidden) { if (e.key === 'Escape') closeModal(); return; }
+    if (!$('#naming').hidden) { if (e.key === 'Escape') $('#naming').hidden = true; return; }
     if (mode === 'title') return;
     if (e.key === ' ' || e.key === 'Enter') {
       if (mode === 'line') { e.preventDefault(); advance(); }
-      else if (mode === 'card') { e.preventDefault(); ['#chapter', '#transit', '#ending'].map($).find(x => !x.hidden)?.click(); }
+      else if (mode === 'card') { e.preventDefault(); ['#transit', '#ending'].map($).find(x => !x.hidden)?.click(); }
     }
     else if (e.key === 'Control' && !ctrlHeld) { ctrlHeld = true; setSpeed(4); }
     else if (e.key === 'a' || e.key === 'A') setAuto(!autoOn);

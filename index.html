@@ -4,7 +4,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Dodum&family=Jua&family=Orbitron:wght@700&display=swap">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&display=swap">
 <link rel="stylesheet" href="css/style.css">
 
 <div id="game">
@@ -57,11 +58,6 @@
     </div>
 
 
-    <!-- CHAPTER CARD -->
-    <div id="chapter" hidden>
-      <div class="chap-inner"><p id="chapNo"></p><h2 id="chapTitle"></h2></div>
-    </div>
-
     <!-- TRANSITION ("다음 날") -->
     <div id="transit" hidden><p id="transitText"></p></div>
 
@@ -90,6 +86,32 @@
           <button data-act="endings">엔딩모음</button>
           <button data-act="options">옵션</button>
         </nav>
+      </div>
+    </div>
+
+    <!-- NAME ENTRY (게임시작 → 이름 입력 → 확인) -->
+    <div id="naming" hidden>
+      <img class="nm-heart nm-heart-tl" src="assets/ui/intro-heart-top-left.svg" alt="">
+      <img class="nm-heart nm-heart-tr" src="assets/ui/intro-heart-top-right.svg" alt="">
+      <img class="nm-heart nm-heart-bl" src="assets/ui/intro-heart-bottom-left.svg" alt="">
+      <img class="nm-heart nm-heart-br" src="assets/ui/intro-heart-bottom-right.svg" alt="">
+      <div class="nm-card">
+        <form id="nmForm" class="nm-step" autocomplete="off">
+          <p class="nm-q">주인공의 이름을 입력해주세요</p>
+          <div class="nm-fields">
+            <input id="nmLast" maxlength="4" placeholder="성" aria-label="성" spellcheck="false">
+            <input id="nmFirst" maxlength="6" placeholder="이름" aria-label="이름" spellcheck="false">
+          </div>
+          <p id="nmErr" class="nm-err" aria-live="polite"></p>
+          <button type="submit" class="nm-btn">입력하기</button>
+        </form>
+        <div id="nmConfirm" class="nm-step" hidden>
+          <p class="nm-q">[ <span id="nmFull"></span> ] (으)로 시작할까요?</p>
+          <div class="nm-btns">
+            <button type="button" class="nm-btn" data-act="name-back">돌아가기</button>
+            <button type="button" class="nm-btn" data-act="name-go">시작하기</button>
+          </div>
+        </div>
       </div>
     </div>
 

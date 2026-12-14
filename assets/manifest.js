@@ -78,6 +78,7 @@ window.ASSETS = {
     restaurant_front: [null, '식당 앞', 'gate_night'],
     homeway:       [null, '귀갓길', 'gate_night'],
     cinema:        [null, '영화관 로비', 'date'],
+    cinema_front:  [null, '영화관 앞', 'date'],
   },
 
   // ---------------------------------------------------------------- CG (시나리오 V2.1 · CG 리스트.md)
@@ -85,18 +86,18 @@ window.ASSETS = {
   // 차분 파일이 없으면 지금 그림을 유지, CG 전체가 없으면 CG 없이 스탠딩으로 진행.
   cgs: {
     CAL_PICKUP: { 기본: 'cg/CG-귀가-계산기.webp' },
-    STA_PICKUP: { 기본: 'cg/CG-귀가-호치키스.webp' },
+    STA_PICKUP: { 기본: 'cg/CG-귀가-호치키스.webp', 심엉킴: null },
     COP_PICKUP: { 기본: 'cg/CG-귀가-복사기.webp' },
-    STA01: { 기본: 'cg/CG-호치키스첫만남.webp', 뚜껑열림: null },        // CH1 가까운 거리의 호치키스
+    STA01: { 기본: 'cg/CG-호치키스첫만남.webp' },        // CH1 가까운 거리의 호치키스
     COP01: { 기본: 'cg/CG-바나나우유.webp' },                           // CH2 마지막 바나나 우유
-    CAL01: { 기본: 'cg/CG-계산기첫만남.webp', ERROR: null },            // CH3 탕비실에서 일으켜주는 계산기
+    CAL01: { 기본: 'cg/CG-계산기첫만남.webp' },            // CH3 탕비실에서 일으켜주는 계산기
     COP02: { 기본: 'cg/CG-핸드크림.webp', 스캔빛: null, 종이: null },       // CH4 핸드크림 선물
     CAL02: { 기본: 'cg/CG-회식의자.webp' },                              // CH6 회식 의자 빼주는 계산기
     STA02: { 기본: 'cg/CG-회식귓속말.webp' },                            // CH6 회식 귓속말 호치키스
-    CAL03: { ERROR: 'cg/CG-집고백-계산기.webp', '143': null, 손잡기: 'cg/CG-집고백-계산기-손잡기.webp' }, // 계산기 집 고백
-    STA03: { 심엉킴: 'cg/CG-차고백-호치키스.webp', 손잡기: 'cg/CG-차고백-호치키스-손잡기.webp' }, // 호치키스 루트 · 자동차 고백
+    CAL03: { ERROR: 'cg/CG-집고백-계산기.webp', 손잡기: 'cg/CG-집고백-계산기-손잡기.webp' }, // 계산기 집 고백
+    STA03: { 기본: 'cg/CG-차고백-호치키스.webp', 심배출: null, 손잡기: 'cg/CG-차고백-호치키스-손잡기.webp' }, // 호치키스 루트 · 자동차 고백
     COP03: { 기본: 'cg/CG-영화관데이트-복사기.webp', 스캔빛: null },       // 복사기 루트 · 영화관 첫 데이트
-    COP04: { 기본: 'cg/CG-공원고백-복사기.webp', 고백종이: null, 포옹: 'cg/CG-공원고백-복사기-포옹.webp' }, // 복사기 루트 · 공원 고백
+    COP04: { 기본: 'cg/CG-공원고백-복사기.webp', 고백종이: null, 스캔빛: null, 포옹: 'cg/CG-공원고백-복사기-포옹.webp' }, // 복사기 루트 · 공원 고백
     BAD_CAL: { 기본: 'cg/CG-배드-계산기.webp' },
     BAD_STA: { 기본: 'cg/CG-배드-호치키스.webp' },
     BAD_COP: { 기본: 'cg/CG-배드-복사기.webp' },
